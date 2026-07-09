@@ -5,24 +5,22 @@ import os
 import pandas as pd
 
 configs = [
-    # ("mPowerTapping_experiment", "mPowerTapping"),
+    ("mPowerTapping_experiment", "mPowerTapping"),
     ("mPowerWalking_experiment", "mPowerWalking"),
-    # ("mPowerWalkingRest_experiment", "mPowerWalkingRest"),
-    # ("mPowerWalkingReturn_experiment", "mPowerWalkingReturn")
+    ("mPowerWalkingRest_experiment", "mPowerWalkingRest"),
+    ("mPowerWalkingReturn_experiment", "mPowerWalkingReturn")
 ]
 
-# 5个随机种子
 seeds = [42, 3407, 2023, 1024, 0]
-# seeds = [42, 3407]
 
-# 训练模式
+
 training_modes = [
-    # "ssl",
-    # "ft_1p",
+    "ssl",
+    "ft_1p",
     "ft_10p"
 ]
 
-logs_save_dir = "experiments_logs-woRM"
+logs_save_dir = "experiments_logs"
 
 
 def summarize_metrics(logs_save_dir, exp, training_mode, seeds):
@@ -102,7 +100,6 @@ if __name__ == "__main__":
                     dataset_failed = True
                     break
 
-            # ssl 不需要汇总求均值，只汇总 ft 阶段的
             if not mode_failed and training_mode != "ssl":
                 dataset_modes_to_summarize.append(training_mode)
 

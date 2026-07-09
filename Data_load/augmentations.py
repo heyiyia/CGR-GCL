@@ -13,7 +13,7 @@ def jitter(x, sigma=0.8):
 
 
 def scaling(x, sigma=1.1):
-    factor = np.random.normal(loc=2., scale=sigma, size=(1, x.shape[1], 1))  # (1, 6, 1)
+    factor = np.random.normal(loc=2., scale=sigma, size=(1, x.shape[1], 1))
     factor = torch.from_numpy(factor).to(x.device).float()
     return x * factor
 

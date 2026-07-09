@@ -4,34 +4,19 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 def IDC_loss(tokens, encoded_tokens):
-    """
-    Information-Domain Consistency Loss
-    :param tokens: tokens before Transformer (B, T, D)
-    :param encoded_tokens: tokens after Transformer (B, T, D)
-    """
     B, T, D = tokens.shape
     tokens = F.normalize(tokens, dim=-1)
     encoded_tokens = F.normalize(encoded_tokens, dim=-1)
-    encoded_tokens = encoded_tokens.transpose(2, 1)  # (B, D, T)
+    encoded_tokens = encoded_tokens.transpose(2, 1)
 
-    cross_mul = torch.exp(torch.matmul(tokens, encoded_tokens))  # (B, T, T)
+    cross_mul = torch.exp(torch.matmul(tokens, encoded_tokens))
     mask = (1 - torch.eye(T)).unsqueeze(0).to(tokens.device)
     cross_mul = cross_mul * mask
     return torch.log(cross_mul.sum(-1).sum(-1)).mean(-1)
 
 
-
-
 def reconstruction_loss(pred_pixel_values, target_patches):
-    """
-    Reconstruction loss using Mean Squared Error.
-    :param pred_pixel_values: (B, N, C)
-    :param target_patches: (B, N, C)
-    """
     return F.mse_loss(pred_pixel_values, target_patches)
-
-
-
 
 class contrastive_loss(torch.nn.Module):
     def __init__(self, device, batch_size, temperature, use_cosine_similarity):
@@ -62,24 +47,15 @@ class contrastive_loss(torch.nn.Module):
     @staticmethod
     def _dot_simililarity(x, y):
         v = torch.tensordot(x.unsqueeze(1), y.T.unsqueeze(0), dims=2)
-        # x shape: (N, 1, C)
-        # y shape: (1, C, 2N)
-        # v shape: (N, 2N)
         return v
 
     def _cosine_simililarity(self, x, y):
-        # x shape: (N, 1, C)
-        # y shape: (1, 2N, C)
-        # v shape: (N, 2N)
         v = self._cosine_similarity(x.unsqueeze(1), y.unsqueeze(0))
         return v
 
     def forward(self, zis, zjs):
         representations = torch.cat([zjs, zis], dim=0)
-
         similarity_matrix = self.similarity_function(representations, representations)
-
-        # filter out the scores from the positive samples
         l_pos = torch.diag(similarity_matrix, self.batch_size)
         r_pos = torch.diag(similarity_matrix, -self.batch_size)
         positives = torch.cat([l_pos, r_pos]).view(2 * self.batch_size, 1)

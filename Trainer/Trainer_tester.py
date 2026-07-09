@@ -59,7 +59,6 @@ def self_supervised_learning(model, train_loader, n_epoch, lr, device, min_ratio
         torch.save(model, save_path)
 
 
-# 新增参数 seed，防止不同种子的模型相互覆盖
 def finetuning(model, ft_loader, valid_loader, n_epoch, lr, device, dataset_name=None, training_mode=None, seed=42):
     model.to(device)
     class_weights = compute_class_weights(ft_loader, device)

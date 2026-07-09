@@ -52,7 +52,7 @@ if __name__ == "__main__":
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-    logs_save_dir = "experiments_logs-woRM"
+    logs_save_dir = "experiments_logs"
 
     exp_dir = os.path.join(logs_save_dir, opt.experiment_description, f"{opt.training_mode}_seed_{current_seed}")
     os.makedirs(exp_dir, exist_ok=True)
@@ -125,9 +125,6 @@ if __name__ == "__main__":
             weights_only=False
         )
 
-        #######################################################
-        # Test
-        #######################################################
         auc, acc, f1, sens, prec = test(
             model=model_ft,
             test_loader=test_loader,
@@ -135,9 +132,6 @@ if __name__ == "__main__":
             dataset_name=opt.dataset
         )
 
-        #######################################################
-        # Save metrics
-        #######################################################
         metrics = {
             "AUC": float(auc),
             "Accuracy": float(acc),

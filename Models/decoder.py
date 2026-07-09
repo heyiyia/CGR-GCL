@@ -7,7 +7,7 @@ class CrossAttentionDecoder(nn.Module):
         from torch.nn import MultiheadAttention, LayerNorm, Dropout, Sequential, Linear, GELU
 
         self.layers = nn.ModuleList([])
-        for _ in range(depth):        # conv-bn-relu (basic feature extraction)
+        for _ in range(depth):
             self.layers.append(nn.ModuleDict({
                 'norm1': LayerNorm(dim),
                 'cross_attn': MultiheadAttention(embed_dim=dim, num_heads=heads, batch_first=True),

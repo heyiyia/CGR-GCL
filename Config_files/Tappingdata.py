@@ -10,8 +10,5 @@ class Configs(object):
         lr_ssl = 1e-4
 
         batch_size_ft = 128
-        epoch_ft = 50 # 1% and 10%
-        lr_ft = 5e-4 # 1% and 10%
-
-
-        # 对于加权系数，200时取得最优结果
+        epoch_ft = 50
+        lr_ft = 5e-4

@@ -20,7 +20,7 @@ class TFR(nn.Module):
             Rearrange('b c (n p1) -> b n c p1', p1=patch_len),
             Rearrange('b n c p1 -> (b n) c p1')
         )
-        self.pos_embedding = nn.Parameter(torch.randn(1, num_patches + 1, dim))  # +1 for cls token
+        self.pos_embedding = nn.Parameter(torch.randn(1, num_patches + 1, dim))
         self.cls_token = nn.Parameter(torch.randn(1, 1, dim))
         self.dropout = nn.Dropout(emb_dropout)
         self.transformer = Transformer(dim, depth, heads, dim_head, mlp_dim, dropout)

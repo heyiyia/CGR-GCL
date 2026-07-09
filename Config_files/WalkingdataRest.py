@@ -10,5 +10,5 @@ class Configs(object):
         lr_ssl = 1e-4
 
         batch_size_ft = 128
-        epoch_ft = 30 # 20for1%
-        lr_ft = 5e-5 #1e-4for1%
+        epoch_ft = 50
+        lr_ft = 5e-5

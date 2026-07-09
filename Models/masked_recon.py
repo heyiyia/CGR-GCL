@@ -54,7 +54,6 @@ class CrossPatchGuidedMasking(nn.Module):
         valid_positions = combined_mask > 0
         rand_scores[~valid_positions] = -1.0
 
-        # 获取打乱后截断的索引
         shuffled_indices = torch.argsort(rand_scores, dim=1, descending=True)
         mask_indices_padded = shuffled_indices[:, :num_mask]
         unmask_indices_padded = shuffled_indices[:, num_mask:]
@@ -178,23 +177,18 @@ class recon(nn.Module):
 
         recon_loss = reconstruction_loss(pred_pixel_values, reordered_patches)
 
-        # =============== 纯 GPU 图构建与特征提取 ===============
         token_f1 = self.encoder(x_aug1)
         token_f2 = self.encoder(x_aug2)
         b, n, d = token_f1.shape
 
-        # 1. 展平批次特征
         batch_x1 = token_f1.view(b * n, d)
         batch_x2 = token_f2.view(b * n, d)
 
-        # 2. 生成 Graph Edge
         batch_edge_index1 = self.build_batch_graph_features(token_f1)
         batch_edge_index2 = self.build_batch_graph_features(token_f2)
 
-        # 3. 生成 PyG Pooling 用的批次标志
         batch_idx = torch.arange(b, device=x.device).repeat_interleave(n)
 
-        # 4. 图特征计算与池化
         local_f1 = self.gnn_local(batch_x1, batch_edge_index1)
         local_f2 = self.gnn_local(batch_x2, batch_edge_index2)
 
@@ -208,7 +202,8 @@ class recon(nn.Module):
         global_contrastive_loss = self.nt_xent_criterion(global_f1, global_f2)
 
         contr_loss = local_contrastive_loss + global_contrastive_loss
-        #total_loss = recon_loss + 0.9 * contr_loss
-        total_loss = 0.9 * contr_loss
+
+        total_loss = recon_loss +150 * contr_loss
+
 
         return total_loss
