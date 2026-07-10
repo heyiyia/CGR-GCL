@@ -17,7 +17,6 @@ def scaling(x, sigma=1.1):
     factor = torch.from_numpy(factor).to(x.device).float()
     return x * factor
 
-
 def permutation(x, max_segments=5, seg_mode="random"):
     x_np = x.cpu().numpy()[0]
     orig_steps = np.arange(x_np.shape[1])

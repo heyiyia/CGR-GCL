@@ -28,6 +28,7 @@ def compute_class_weights(train_dl, device, method="inverse"):
     return weights.to(device)
 
 
+
 def self_supervised_learning(model, train_loader, n_epoch, lr, device, min_ratio=0.3, max_ratio=0.8, dataset_name=None):
     optimizer = optim.Adam(model.parameters(), lr)
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.9, patience=20)

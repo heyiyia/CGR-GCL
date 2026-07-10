@@ -1,55 +1,22 @@
 import torch
 import os
 from torch.utils.data import Dataset, DataLoader
-from scipy.signal import welch
-from torchvision.transforms import Resize, ToTensor, Normalize, Compose
-import numpy as np
-from PIL import Image
 from Data_load.augmentations import DataTransform
 
 
-
-IMG_SIZE = 224
-
-transform = Compose([
-    Resize((IMG_SIZE, IMG_SIZE)),
-    ToTensor(),
-    Normalize(mean=[0.5], std=[0.5])
-])
-
-
 class MyDataset(Dataset):
-    def __init__(self, samples, labels, fs=100):
+    def __init__(self, samples, specs, labels):
         self.samples = samples
+        self.specs = specs
         self.labels = labels.long()
-        self.fs = fs
 
     def __len__(self):
         return len(self.samples)
 
     def __getitem__(self, index):
         x = self.samples[index]
+        spec_rgb = self.specs[index]
         y = self.labels[index]
-
-        if x.ndim == 1:
-            f, pxx = welch(x.numpy(), fs=self.fs, nperseg=256)
-            spec = pxx
-        else:
-            spec_list = []
-            for ch in range(x.shape[0]):
-                f, pxx = welch(x[ch].numpy(), fs=self.fs, nperseg=256)
-                spec_list.append(pxx)
-            spec = np.mean(np.stack(spec_list), axis=0)
-
-        spec_min, spec_max = spec.min(), spec.max()
-        spec_norm = (spec - spec_min) / (spec_max - spec_min + 1e-8)
-        spec_img = (spec_norm * 255).astype(np.uint8)
-
-        spec_pil = Image.fromarray(spec_img).convert("L")
-
-        spec_tensor = transform(spec_pil)
-        spec_rgb = spec_tensor.repeat(3, 1, 1)
-
         x_aug1, x_aug2 = DataTransform(x)
 
         return x, spec_rgb, x_aug1, x_aug2, y
@@ -60,8 +27,9 @@ def Load_Dataset(file_path, fs=100):
     dataset = torch.load(file_path)
     X = dataset["samples"]
     y = dataset["labels"]
+    specs = dataset["specs"]
 
-    return MyDataset(X, y, fs=fs)
+    return MyDataset(X, specs, y)
 
 
 def data_generator(data_path, batch_size, training_mode, fs=100):
